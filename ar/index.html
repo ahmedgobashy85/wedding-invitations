@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="كمال وأمنية يتشرفان بدعوتكم لحضور حفل زفافهما، الخميس ٢٨ يناير ٢٠٢٧، الساعة ٨ مساءً، قاعة السرايا الملكية.">
+<meta name="description" content="كمال وأمنية يتشرفان بدعوتكم لحضور حفل زفافهما، الأربعاء ٢٧ يناير ٢٠٢٧، الساعة ٨ مساءً، قاعة السرايا الملكية.">
 <meta property="og:title" content="دعوة زفاف كمال وأمنية">
-<meta property="og:description" content="الخميس ٢٨ يناير ٢٠٢٧ · ٨ مساءً · قاعة السرايا الملكية، صلاح سالم">
+<meta property="og:description" content="الأربعاء ٢٧ يناير ٢٠٢٧ · ٨ مساءً · قاعة السرايا الملكية، صلاح سالم">
 <meta name="theme-color" content="#1b1240">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -126,6 +126,15 @@ canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events
 .topbar { position: relative; z-index: 2; display: flex; align-items: center; width: min(100%, 440px); min-height: 42px; }
 .dots { display: flex; gap: 7px; padding-left: 4px; }
 .dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--gold) 45%, transparent); transition: width .35s, background .35s; }
+.dots button { position: relative; overflow: hidden; }
+.dots.run button[aria-current="step"] { background: color-mix(in srgb, var(--gold) 40%, transparent); }
+.dots.run button[aria-current="step"]::after { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); animation: dotfill var(--auto-ms, 7s) linear forwards; }
+@keyframes dotfill { to { width: 100%; } }
+.nav .mid { display: flex; align-items: center; gap: 10px; }
+.auto-btn { width: 30px; height: 30px; border-radius: 50%; padding: 0; display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: transparent; color: var(--gold-hi); }
+.auto-btn svg { width: 12px; height: 12px; }
+.auto-btn .i-play, .auto-btn.paused .i-pause { display: none; }
+.auto-btn.paused .i-play { display: block; }
 .dots button[aria-current="step"] { width: 24px; background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi), var(--gold-lo)); box-shadow: 0 0 8px rgba(255,230,160,.6); }
 .scenes { position: relative; flex: 1; width: 100%; max-width: 440px; min-height: 0; }
 .scene { cursor: pointer; -webkit-tap-highlight-color: transparent; position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; padding: 38px 22px 18px; box-sizing: border-box; text-align: center; scrollbar-width: none; }
@@ -343,7 +352,7 @@ body { font-size: 18px; line-height: 1.7; }
   <div class="scenes" id="scenes"></div>
   <div class="nav">
     <button class="round" id="prev" type="button" aria-label="السابق">&#8250;</button>
-    <span class="step" id="stepLabel"></span>
+    <div class="mid"><button class="auto-btn" id="autoBtn" type="button" aria-pressed="true" aria-label="إيقاف التقليب التلقائي"><svg class="i-pause" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1" width="3" height="10" rx="1"/><rect x="7" y="1" width="3" height="10" rx="1"/></svg><svg class="i-play" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1.2v9.6L10.5 6Z"/></svg></button><span class="step" id="stepLabel"></span></div>
     <button class="round" id="next" type="button" aria-label="التالي">&#8249;</button>
   </div>
 </main>
@@ -384,8 +393,8 @@ const CONFIG = {
   bride: "أمنية",
   groom: "كمال",
   initials: ["ك", "أ"],
-  date: "2027-01-28T20:00:00+02:00",   // Thursday 28 January 2027, 8:00 PM Cairo time
-  dateText: { weekday: "الخميس", day: "٢٨", month: "يناير ٢٠٢٧", time: "٨:٠٠ مساءً" },
+  date: "2027-01-27T20:00:00+02:00",   // Wednesday 27 January 2027, 8:00 PM Cairo time
+  dateText: { weekday: "الأربعاء", day: "٢٧", month: "يناير ٢٠٢٧", time: "٨:٠٠ مساءً" },
   venue: {
     name: "قاعة السرايا الملكية",
     area: "صلاح سالم",
@@ -397,7 +406,7 @@ const CONFIG = {
   rsvpBy: "",                          // مثال: "١٥ يناير ٢٠٢٧" (اتركه فارغاً لإخفائه)
   // Optional: put an .mp3 next to this file and write its name here, e.g. "music.mp3".
   // Leave empty to use the built-in music-box waltz.
-  musicFile: "",
+  musicFile: "../music.mp3",
   // Optional photos for an "Our moments" page, e.g. [{ src: "photos/1.jpg", caption: "The proposal" }].
   photos: []
 };
@@ -467,7 +476,7 @@ const SCENES = [
       <div class="venue-name">${esc(C.venue.name)}</div>
       <div class="k-small">${esc(C.venue.area)}</div>
     </div></div>
-    <div class="tap reveal d2" style="margin-top:22px">اضغط أو اسحب لقلب الصفحة</div>` },
+    <div class="tap reveal d2" style="margin-top:22px">تتقلب الصفحات تلقائياً · اضغط أو اسحب في أي وقت</div>` },
   { id: "countdown", label: "العد التنازلي", html: `
     <p class="eyebrow reveal">العد التنازلي</p>
     <div class="icon reveal d2">${ICON.clock}</div>
@@ -551,7 +560,7 @@ function go(i) {
   setTimeout(() => {
     out.hidden = true; out.classList.remove("leave");
     inn.hidden = false; inn.scrollTop = 0; void inn.offsetWidth; inn.classList.add("enter");
-    idx = i; sync(); busy = false;
+    idx = i; sync(); busy = false; autoSchedule();
     if (!reduced) burst(innerWidth / 2, innerHeight * .3, 18);
   }, reduced ? 0 : 320);
 }
@@ -560,6 +569,31 @@ function sync() {
   $("#prev").disabled = idx === 0; $("#next").disabled = idx === SCENES.length - 1;
   $("#stepLabel").textContent = arNum(`${idx + 1} / ${SCENES.length}`);
 }
+/* Auto page turning: every 7 seconds, pausable */
+const AUTO_MS = 7000;
+let autoOn = true, autoTimer = null;
+document.documentElement.style.setProperty("--auto-ms", AUTO_MS + "ms");
+function autoUI() {
+  const b = $("#autoBtn"), on = autoOn && idx < SCENES.length - 1;
+  b.classList.toggle("paused", !on); b.setAttribute("aria-pressed", on);
+  b.setAttribute("aria-label", on ? "إيقاف التقليب التلقائي" : "تشغيل التقليب التلقائي");
+}
+function autoSchedule() {
+  clearTimeout(autoTimer); dotsEl.classList.remove("run");
+  if (autoOn && started && idx < SCENES.length - 1) {
+    void dotsEl.offsetWidth; dotsEl.classList.add("run");
+    autoTimer = setTimeout(() => go(idx + 1), AUTO_MS);
+  }
+  autoUI();
+}
+function autoSet(on) { autoOn = on; autoSchedule(); }
+$("#autoBtn").onclick = () => {
+  if (autoOn && idx < SCENES.length - 1) return autoSet(false);
+  autoOn = true;
+  if (idx >= SCENES.length - 1) go(0); else autoSchedule();
+};
+// Don't turn the page while someone is typing their RSVP.
+scenesEl.addEventListener("focusin", e => { if (e.target.matches("input, textarea")) autoSet(false); });
 $("#prev").onclick = () => go(idx - 1);
 $("#next").onclick = () => go(idx + 1);
 dotsEl.onclick = e => { const b = e.target.closest("button"); if (b) go(+b.dataset.i); };
@@ -592,7 +626,7 @@ function openInvite() {
   burst(r.left + r.width / 2, r.top + r.height * .45, 90);
   $("#intro").classList.add("open", "gone");
   $("#stage").removeAttribute("aria-hidden");
-  setTimeout(() => { const first = scenesEl.children[0]; first.classList.add("enter"); first.hidden = false; }, reduced ? 0 : 1000);
+  setTimeout(() => { const first = scenesEl.children[0]; first.classList.add("enter"); first.hidden = false; autoSchedule(); }, reduced ? 0 : 1000);
 }
 $("#bow").onclick = openInvite;
 $("#intro").addEventListener("click", e => { if (!e.target.closest(".bow-wrap")) openInvite(); });
@@ -649,7 +683,7 @@ function galStep(d) { const i = Math.min(C.photos.length - 1, Math.max(0, galInd
 function closeGallery() { $("#gallery").hidden = true; $("#envelope")?.focus(); }
 if (C.photos.length) {
   track.innerHTML = C.photos.map(p => `<figure><div class="print"><div style="${photoBg(p)}"></div></div><figcaption>${esc(p.caption || "")}</figcaption></figure>`).join("");
-  $("#envelope").onclick = () => { $("#gallery").hidden = false; track.scrollLeft = 0; galUpdate(); $("#galClose").focus(); };
+  $("#envelope").onclick = () => { autoSet(false); $("#gallery").hidden = false; track.scrollLeft = 0; galUpdate(); $("#galClose").focus(); };
 }
 $("#galClose").onclick = closeGallery; $("#galPrev").onclick = () => galStep(-1); $("#galNext").onclick = () => galStep(1);
 track.addEventListener("scroll", galUpdate, { passive: true });
@@ -781,6 +815,7 @@ const music = (() => {
   }
 
   let playing = false, mode = null, fileEl = null;
+  if (C.musicFile) fileEl = Object.assign(new Audio(), { loop: true, volume: .85, preload: "auto", src: C.musicFile });
   const btn = $("#music");
   function ui(on) { btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); btn.setAttribute("aria-label", on ? "إيقاف الموسيقى" : "تشغيل الموسيقى"); }
   // Must be called directly inside a tap/click so phones allow sound.
@@ -791,7 +826,7 @@ const music = (() => {
     if (el) {
       mode = "track";
       const p = el.play();
-      if (p && p.catch) p.catch(() => { if (C.musicFile) { playing = false; ui(false); } else { mode = "live"; try { playLive(); } catch (e) { playing = false; ui(false); } } });
+      if (p && p.catch) p.catch(() => { mode = "live"; try { playLive(); } catch (e) { playing = false; ui(false); } });  // fall back to the built-in waltz
       return;
     }
     mode = "live";
